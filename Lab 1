@@ -1,0 +1,167 @@
+## Question 1
+#include <iostream>
+using namespace std;
+
+int main(){
+    int marksArray[5];
+    int total_marks = 0;
+    float average_marks;
+
+    cout << "Enter marks for 5 subjects: " << endl;
+
+    for (int i = 0; i < 5; i++){
+        cout << "Subject " << i + 1 << " : ";
+        cin >> marksArray[i];
+    }
+
+    for (int i = 0; i < 5; i++){
+        total_marks = total_marks + marksArray[i];
+    }
+
+    cout << "Total Marks: " << total_marks << endl;
+
+    average_marks = total_marks / 5.0;
+    cout << "Average Marks: " << average_marks << endl;
+
+    if (average_marks >= 50){
+        cout << "Result: PASS" << endl;
+    }else{
+        cout << "Result: FAIL" << endl;
+    }
+
+    return 0;
+}
+
+## Question 2
+
+#include <iostream>
+#include <string>
+using namespace std;
+
+struct Book {
+    int id;
+    string title;
+    string author;
+    float price;
+};
+
+int main() {
+    Book b[3];
+    float total = 0;
+
+    cout << "Enter details for 3 books:\n\n";
+
+    for (int i = 0; i < 3; i++) {
+        cout << "Book " << i + 1 << ":\n";
+        cout << "ID: ";
+        cin >> b[i].id;
+        cout << "Title: ";
+        cin >> b[i].title;
+        cout << "Author: ";
+        cin >> b[i].author;
+        cout << "Price: ";
+        cin >> b[i].price;
+        total += b[i].price;
+        cout << endl;
+    }
+
+    cout <<"\nBook Information\n";
+
+    for (int i = 0; i < 3; i++) {
+        cout << "Book " << i + 1 << ":\n";
+        cout << "ID: " << b[i].id << endl;
+        cout << "Title: " << b[i].title << endl;
+        cout << "Author: " << b[i].author << endl;
+        cout << "Price: " << b[i].price << endl << endl;
+    }
+
+    cout << "Total Price of All Books: " << total << endl;
+
+    return 0;
+}
+
+## Question 3
+
+#include <iostream>
+using namespace std;
+
+struct Student {
+    int rollNumber;
+    string name;
+    int marks[3];
+    float cgpa;
+};
+
+void inputStudent(Student* ptr, int n) {
+    for (int i = 0; i < n; i++) {
+        cout << "\nEnter details for Student " << i + 1 << ":\n";
+        cout << "Roll No: ";
+        cin >> ptr[i].rollNumber;
+        cout << "Name: ";
+        cin.ignore();
+        getline(cin, ptr[i].name);
+        cout << "Marks (3 subjects): ";
+        for (int j = 0; j < 3; j++) {
+            cin >> ptr[i].marks[j];
+        }
+    }
+}
+
+void calculateCGPA(Student* ptr, int n) {
+    for (int i = 0; i < n; i++) {
+        int total = 0;
+        for (int j = 0; j < 3; j++) {
+            total += ptr[i].marks[j];
+        }
+        ptr[i].cgpa = total / 30.0;
+        cout << "Calculated CGPA: " << ptr[i].cgpa << "\n";
+    }
+}
+
+void displayGoodStudents(Student* ptr, int n) {
+    cout << "\nStudents with CGPA ≥ 3.0:\n";
+    int count = 0;
+    for (int i = 0; i < n; i++) {
+        if (ptr[i].cgpa >= 3.0) {
+            count++;
+            cout << count << ". " << ptr[i].name << " - CGPA: " << ptr[i].cgpa << "\n";
+        }
+    }
+    if (count == 0) {
+        cout << "No students found with CGPA >= 3.0\n";
+    }
+}
+
+void findTopPerformer(Student* ptr, int n) {
+    int topIndex = 0;
+    for (int i = 1; i < n; i++) {
+        if (ptr[i].cgpa > ptr[topIndex].cgpa) {
+            topIndex = i;
+        }
+    }
+    
+    cout << "\nTop Performer: " << ptr[topIndex].name << " with CGPA: " << ptr[topIndex].cgpa << "\n";
+}
+
+int main() {
+    int numStudents;
+    
+    cout << "Enter number of students: ";
+    cin >> numStudents;
+    
+    Student* students = new Student[numStudents];
+    
+    inputStudent(students, numStudents);
+    
+    calculateCGPA(students, numStudents);
+    
+    displayGoodStudents(students, numStudents);
+    
+    findTopPerformer(students, numStudents);
+    
+    delete[] students;
+    
+    return 0;
+}
+
+
