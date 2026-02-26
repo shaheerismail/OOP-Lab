@@ -1,0 +1,170 @@
+##Q1)
+#include <iostream>
+#include <string>
+using namespace std;
+
+class Order;
+
+class Restaurant {
+public:
+    string name;
+    Order* orders[10];
+    int orderCount;
+    
+    Restaurant(string n) : name(n), orderCount(0) {}
+    void takeOrder(Order* o);
+};
+
+class Order {
+public:
+    int id;
+    string customer;
+    string restaurant;
+    string foodItem;
+    
+    Order(int i, string c, string r, string f) : id(i), customer(c), restaurant(r), foodItem(f) {}
+    
+    void show() {
+        cout << "Order #" << id << ": " << foodItem << " for " << customer << " from " << restaurant << endl;
+    }
+};
+
+void Restaurant::takeOrder(Order* o) {
+    orders[orderCount++] = o;
+}
+
+class Customer {
+public:
+    string name;
+    static int orderCounter;
+    
+    Customer(string n) : name(n) {}
+    
+    Order* placeOrder(Restaurant* r, string food) {
+        Order* o = new Order(orderCounter++, name, r->name, food);
+        cout << name << " placed order at " << r->name << endl;
+        r->takeOrder(o);
+        return o;
+    }
+};
+
+int Customer::orderCounter = 1001;
+
+int main() {
+    Customer c1("Alice");
+    Customer c2("Bob");
+    Restaurant r1("Pizza Heaven");
+    Restaurant r2("Taco Fiesta");
+
+    cout << "=== PLACING ORDERS ===" << endl;
+    Order* o1 = c1.placeOrder(&r1, "Pepperoni Pizza");
+    Order* o2 = c2.placeOrder(&r2, "Burrito");
+    Order* o3 = c1.placeOrder(&r2, "Burrito");
+
+    cout << endl;
+    cout << "=== ORDER DETAILS ===" << endl;
+    o1->show();
+    o2->show();
+
+    cout << endl;
+    cout << "=== RESTAURANT STATUS ===" << endl;
+    cout << r1.name << " making: " << r1.orders[0]->foodItem << endl;
+    cout << r2.name << " making: " << r2.orders[0]->foodItem << endl;
+
+    delete o1;
+    delete o2;
+    delete o3;
+
+    cout << endl;
+    cout << "=== AFTER ORDERS ARE GONE ===" << endl;
+    cout << "Customer still exists: " << c1.name << endl;
+    cout << "Restaurant still exists: " << r2.name << endl;
+
+    return 0;
+}
+
+##Q2)
+
+#include <iostream>
+#include <string>
+using namespace std;
+
+class MedicationEntry {
+public:
+    string drugName;
+    string dose;
+    string timeGiven;
+    
+    MedicationEntry(string d, string ds, string t) : drugName(d), dose(ds), timeGiven(t) {}
+};
+
+class VitalSignsCheck {
+public:
+    double temperature;
+    int heartRate;
+    string timeChecked;
+    
+    VitalSignsCheck(double temp, int hr, string t) : temperature(temp), heartRate(hr), timeChecked(t) {}
+};
+
+class DiagnosisNote {
+public:
+    string noteText;
+    string doctorName;
+    string date;
+    
+    DiagnosisNote(string note, string doc, string d) : noteText(note), doctorName(doc), date(d) {}
+};
+
+class PatientRecord {
+public:
+    int patientId;
+    string name;
+    string dob;
+    MedicationEntry* medication;
+    VitalSignsCheck* vitals;
+    DiagnosisNote* diagnosis;
+    
+    PatientRecord(int id, string n, string d) : patientId(id), name(n), dob(d) {
+        medication = new MedicationEntry("Paracetamol", "500mg", "08:00 AM");
+        vitals = new VitalSignsCheck(98.6, 72, "09:00 AM");
+        diagnosis = new DiagnosisNote("Patient has mild fever", "Dr. Smith", "2026-02-20");
+        cout << "PatientRecord created for " << name << endl;
+        cout << "Medical entries created inside constructor" << endl;
+    }
+    
+    ~PatientRecord() {
+        delete medication;
+        delete vitals;
+        delete diagnosis;
+        cout << "PatientRecord destroyed for " << name << endl;
+        cout << "All medical entries deleted inside destructor" << endl;
+    }
+    
+    void displayRecord() {
+        cout << "\n=== PATIENT RECORD ===" << endl;
+        cout << "Patient ID: " << patientId << endl;
+        cout << "Name: " << name << endl;
+        cout << "DOB: " << dob << endl;
+        cout << "\n--- Medication Entry ---" << endl;
+        cout << "Drug: " << medication->drugName << endl;
+        cout << "Dose: " << medication->dose << endl;
+        cout << "Time Given: " << medication->timeGiven << endl;
+        cout << "\n--- Vital Signs Check ---" << endl;
+        cout << "Temperature: " << vitals->temperature << "F" << endl;
+        cout << "Heart Rate: " << vitals->heartRate << " bpm" << endl;
+        cout << "Time Checked: " << vitals->timeChecked << endl;
+        cout << "\n--- Diagnosis Note ---" << endl;
+        cout << "Note: " << diagnosis->noteText << endl;
+        cout << "Doctor: " << diagnosis->doctorName << endl;
+        cout << "Date: " << diagnosis->date << endl;
+    }
+};
+
+int main() {
+    PatientRecord* record = new PatientRecord(101, "Lily Smith", "1990-05-15");
+    record->displayRecord();
+    cout << "\nDeleting PatientRecord..." << endl;
+    delete record;
+    return 0;
+}
