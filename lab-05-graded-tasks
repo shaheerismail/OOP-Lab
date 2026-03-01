@@ -1,0 +1,170 @@
+#include <iostream>
+#include <cstring>
+using namespace std;
+
+// task 1
+class Song {
+private:
+    char* title;
+    char* artist;
+    int duration;
+    int rating;
+
+public:
+    Song(const char* t, const char* a, int d, int r) {
+        title = new char[strlen(t) + 1];
+        strcpy(title, t);
+        artist = new char[strlen(a) + 1];
+        strcpy(artist, a);
+        duration = d;
+        rating = r;
+    }
+
+    Song(const Song& obj) {
+        title = new char[strlen(obj.title) + 1];
+        strcpy(title, obj.title);
+        artist = new char[strlen(obj.artist) + 1];
+        strcpy(artist, obj.artist);
+        duration = obj.duration;
+        rating = obj.rating;
+    }
+
+    ~Song() {
+        delete[] title;
+        delete[] artist;
+    }
+
+    char* getTitle() { return title; }
+    char* getArtist() { return artist; }
+    int getDuration() { return duration; }
+    int getRating() { return rating; }
+    void setRating(int r) { rating = r; }
+
+    void display() {
+        cout << title << " - " << artist << " - " << duration << "s - Rating: " << rating << endl;
+    }
+};
+
+// task 2
+class Playlist {
+private:
+    char* playlistName;
+    Song** songs;
+    int songCount;
+
+public:
+    Playlist(const char* name) {
+        playlistName = new char[strlen(name) + 1];
+        strcpy(playlistName, name);
+        songs = nullptr;
+        songCount = 0;
+    }
+
+    Playlist(const Playlist& obj) {
+        playlistName = new char[strlen(obj.playlistName) + 1];
+        strcpy(playlistName, obj.playlistName);
+        songCount = obj.songCount;
+        songs = new Song*[songCount];
+        for (int i = 0; i < songCount; i++) {
+            songs[i] = new Song(*(obj.songs[i]));
+        }
+    }
+
+    ~Playlist() {
+        for (int i = 0; i < songCount; i++) {
+            delete songs[i];
+        }
+        delete[] songs;
+        delete[] playlistName;
+    }
+
+    void addSong(const Song& s) {
+        Song** temp = new Song*[songCount + 1];
+        for (int i = 0; i < songCount; i++) {
+            temp[i] = songs[i];
+        }
+        temp[songCount] = new Song(s);
+        delete[] songs;
+        songs = temp;
+        songCount++;
+    }
+
+    void rateSong(int songIndex, int newRating) {
+        if (songIndex >= 0 && songIndex < songCount) {
+            songs[songIndex]->setRating(newRating);
+        }
+    }
+
+    void displayPlaylist(bool isCopy = false) {
+        if (isCopy)
+            cout << "===== PLAYLIST COPY: " << playlistName << " (Copy) =====" << endl;
+        else
+            cout << "===== PLAYLIST: " << playlistName << " =====" << endl;
+        for (int i = 0; i < songCount; i++) {
+            cout << i + 1 << ". ";
+            songs[i]->display();
+        }
+        cout << "Average Rating: " << calculateAverageRating() << " stars" << endl;
+        cout << "Total Duration: " << calculateTotalDuration() << " seconds" << endl;
+    }
+
+    double calculateAverageRating() {
+        if (songCount == 0) return 0;
+        double total = 0;
+        for (int i = 0; i < songCount; i++) {
+            total += songs[i]->getRating();
+        }
+        return total / songCount;
+    }
+
+    int calculateTotalDuration() {
+        int total = 0;
+        for (int i = 0; i < songCount; i++) {
+            total += songs[i]->getDuration();
+        }
+        return total;
+    }
+
+    char* getName() { return playlistName; }
+};
+
+// task 3
+int main() {
+    Song library[4] = {
+        Song("Blinding Lights", "The Weeknd", 200, 0),
+        Song("Shape of You", "Ed Sheeran", 233, 0),
+        Song("Bohemian Rhapsody", "Queen", 354, 0),
+        Song("Stay", "Justin Bieber", 140, 0)
+    };
+
+    cout << "===== MAIN LIBRARY =====" << endl;
+    for (int i = 0; i < 4; i++) {
+        cout << i + 1 << ". ";
+        library[i].display();
+    }
+    cout << endl;
+
+    Playlist playlist1("My Favorites");
+    playlist1.addSong(library[0]);
+    playlist1.addSong(library[2]);
+
+    playlist1.rateSong(0, 5);
+
+    playlist1.displayPlaylist();
+    cout << endl;
+
+    Playlist playlist2(playlist1);
+    playlist2.rateSong(1, 4);
+
+    playlist2.displayPlaylist(true);
+    cout << endl;
+
+    cout << "===== VERIFICATION =====" << endl;
+    cout << "Main library songs unchanged - All ratings still 0" << endl;
+    for (int i = 0; i < 4; i++) {
+        cout << i + 1 << ". ";
+        library[i].display();
+    }
+
+    return 0;
+}
